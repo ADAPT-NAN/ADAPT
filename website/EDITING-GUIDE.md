@@ -1,10 +1,10 @@
 # Editing the ADAPT-Nan website: research pages and learning media
 
-This guide is for project members who update the text of the nine research pages (for example https://adapt-nan.github.io/ADAPT/#study/2-3) in English and Thai, and add resources to the Learning media page. Everything is done in a web browser on GitHub; nothing needs to be installed.
+This guide is for project members who update the text of the nine research pages (for example https://adapt-nan.github.io/#study/2-3) in English and Thai, and add resources to the Learning media page. Everything is done in a web browser on GitHub; nothing needs to be installed.
 
 ## Before you start
 
-- You need a GitHub account with write access to https://github.com/ADAPT-NAN/ADAPT. Ask the website maintainer to add you.
+- You need a GitHub account with write access to https://github.com/ADAPT-NAN/adapt-nan.github.io. Ask the website maintainer to add you.
 - Every saved change is published to the website automatically, about one minute later.
 - Each change is kept in the history, so any mistake can be undone (see "Undoing a change").
 
@@ -42,13 +42,13 @@ A research topic looks like this:
 
 ## Step by step: change the text of a research page
 
-1. Open the file on GitHub, for example https://github.com/ADAPT-NAN/ADAPT/blob/main/website/content/data.js
+1. Open the file on GitHub, for example https://github.com/ADAPT-NAN/adapt-nan.github.io/blob/main/website/content/data.js
 2. Click the pencil icon (**Edit this file**) at the top right of the file.
 3. Use **Ctrl+F** (Windows) or **Cmd+F** (Mac) to find the topic, for example `"number": "2.3"`.
 4. Change the text **between the quotation marks** only.
 5. Click **Commit changes…**, write a short description such as "Update 2.3 text", choose **Commit directly to the main branch**, and click **Commit changes**.
 6. Repeat in `website/content/th.js` for the Thai version of the same topic.
-7. After about one minute, open the page (for example https://adapt-nan.github.io/ADAPT/#study/2-3), press **Cmd+Shift+R** / **Ctrl+Shift+R** to reload, and check both EN and ไทย.
+7. After about one minute, open the page (for example https://adapt-nan.github.io/#study/2-3), press **Cmd+Shift+R** / **Ctrl+Shift+R** to reload, and check both EN and ไทย.
 
 ## Rules that keep the website working
 

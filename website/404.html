@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ADAPT-Nan</title>
+<script>
+  // The site moved from https://adapt-nan.github.io/ADAPT/ to
+  // https://adapt-nan.github.io/. Send old links (pages and files) to the
+  // same place at the new address, keeping the #page part.
+  (function () {
+    var old = location.pathname.match(/^\/adapt(\/.*)?$/i);
+    if (old) location.replace((old[1] || '/') + location.search + location.hash);
+  })();
+</script>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh;
+         display: grid; place-items: center; color: #1f2d24; background: #f6f4ee; text-align: center; }
+  a { color: #2f6b45; font-weight: 600; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Page not found · ไม่พบหน้านี้</h1>
+    <p><a href="/">Go to the ADAPT-Nan home page · ไปหน้าแรก</a></p>
+  </main>
+</body>
+</html>

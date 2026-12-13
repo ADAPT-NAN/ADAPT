@@ -853,8 +853,8 @@ function render() {
 // uses no cookies and keeps no personal data. The footer shows the totals and
 // every PDF link shows how many visitors downloaded it.
 //
-// GOATCOUNTER_CODE is the site code chosen when signing up: "adapt-nan" means
-// https://adapt-nan.goatcounter.com. While it is empty nothing is counted and no
+// GOATCOUNTER_CODE is the site code chosen when signing up: "adapt" means
+// https://adapt.goatcounter.com. While it is empty nothing is counted and no
 // numbers are shown. In the GoatCounter settings, turn on "Allow adding visitor
 // counts on your website" so the website can show the numbers. GoatCounter does
 // not count visits from a local preview (localhost).
