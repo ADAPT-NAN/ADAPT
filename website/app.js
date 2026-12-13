@@ -866,7 +866,7 @@ function render() {
 // Without a key, the website uses GoatCounter's public counter, which can be up
 // to four hours behind.
 const GOATCOUNTER_CODE = 'adapt';
-const GOATCOUNTER_API_KEY = '';
+const GOATCOUNTER_API_KEY = 'pn1417isauuj1sn52v89dplwt104kmduloz5wi22pd3dra4im3o'; // Read statistics only
 const STATS_SINCE = '2026-11-01T00:00:00Z'; // counting began in November 2026
 const STATS_REFRESH_SECONDS = 60;
 const statsSite = `https://${GOATCOUNTER_CODE}.goatcounter.com`;
