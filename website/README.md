@@ -60,6 +60,8 @@ The footer shows the number of visitors and the total number of PDF downloads, a
 2. In GoatCounter, open **Settings** and turn on **Allow adding visitor counts on your website**, then save.
 3. In `app.js`, set `GOATCOUNTER_CODE` to the site code, currently `const GOATCOUNTER_CODE = 'adapt';`, and publish.
 
+To make the numbers on the website update live (within about a minute instead of up to four hours), create a GoatCounter API key with **only** the "Read statistics" permission (GoatCounter → Settings → API) and set it as `GOATCOUNTER_API_KEY` in `app.js`. The key is visible to anyone who reads the website's code, which is why it must not have any other permission; if it is ever misused, delete it in GoatCounter and create a new one. Without a key, the website falls back to GoatCounter's public counter.
+
 While `GOATCOUNTER_CODE` is empty, nothing is counted and no numbers are shown. Each page visit and each click on a PDF (named `download-<file name>`) is counted. The numbers on the website can lag by up to four hours, and visits from a local preview are not counted. The GoatCounter dashboard shows the full detail: visits per page and day, downloads per document, countries, and referring sites.
 
 ## Contact form

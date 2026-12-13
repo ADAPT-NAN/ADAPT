@@ -555,7 +555,7 @@ function updateMedia() {
     : '<p class="empty">No resources found. Try another keyword, media type, or topic.</p>';
   document.querySelector('#media-count').textContent = translate(`${shown.length} of ${items.length} resources`);
   localize(document.querySelector('#media-results'));
-  showDownloadCounts(document.querySelector('#media-results'));
+  showStats();
 }
 
 /* ------------------------------------------------------------------ */
@@ -842,7 +842,7 @@ function render() {
     centers.innerHTML = window.NanLearning.html();
     window.NanLearning.mount();
   }
-  showDownloadCounts(main);
+  showStats();
   window.scrollTo(0, 0);
 }
 
@@ -856,10 +856,19 @@ function render() {
 // GOATCOUNTER_CODE is the site code chosen when signing up: "adapt-nan" means
 // https://adapt-nan.goatcounter.com. While it is empty nothing is counted and no
 // numbers are shown. In the GoatCounter settings, turn on "Allow adding visitor
-// counts on your website" so the website can show the numbers. GoatCounter
-// updates the shown numbers up to four hours late, and does not count visits
-// from a local preview (localhost).
+// counts on your website" so the website can show the numbers. GoatCounter does
+// not count visits from a local preview (localhost).
+//
+// GOATCOUNTER_API_KEY makes the numbers live: with a key, the website reads them
+// from the GoatCounter API, where new visits appear within about ten seconds,
+// and refreshes them every minute while the page is open. Anyone can see the key
+// in this public file, so create it with only the "Read statistics" permission.
+// Without a key, the website uses GoatCounter's public counter, which can be up
+// to four hours behind.
 const GOATCOUNTER_CODE = 'adapt';
+const GOATCOUNTER_API_KEY = '';
+const STATS_SINCE = '2026-11-01T00:00:00Z'; // counting began in November 2026
+const STATS_REFRESH_SECONDS = 60;
 const statsSite = `https://${GOATCOUNTER_CODE}.goatcounter.com`;
 const isPdfLink = a => /^assets\/docs\/.+\.pdf$/i.test(a.getAttribute('href') || '');
 const downloadEvent = href => `download-${href.split('/').pop()}`;
@@ -885,43 +894,73 @@ function countDownload(e) {
   window.goatcounter.count({path: downloadEvent(link.getAttribute('href')), title: title.trim().slice(0, 200), event: true});
 }
 
-// Resolves to a number, 0 for something not counted yet (404), or null when
-// the numbers cannot be read (counter setting off, or offline).
-const statsCache = {};
-function fetchCount(path) {
-  statsCache[path] ??= fetch(`${statsSite}/counter/${encodeURIComponent(path)}.json`)
-    .then(response => response.ok
-      ? response.json().then(data => Number(String(data.count).replace(/\D/g, '')) || 0)
-      : response.status === 404 ? 0 : null)
-    .catch(() => null);
-  return statsCache[path];
-}
+const fileName = href => href.split('/').pop();
 const formatCount = n => n.toLocaleString('en-US');
 
-// Footer: total visitors and total downloads of all PDFs.
-async function showSiteStats() {
-  const box = document.querySelector('.footer-stats');
-  if (!GOATCOUNTER_CODE || !box) return;
-  const visitors = await fetchCount('TOTAL');
-  if (visitors === null) return;
-  const downloads = await Promise.all(downloadableFiles().map(file => fetchCount(downloadEvent(file))));
-  box.querySelector('[data-stat=visitors]').textContent = formatCount(visitors);
-  box.querySelector('[data-stat=downloads]').textContent = formatCount(downloads.reduce((sum, n) => sum + (n || 0), 0));
-  box.hidden = false;
+// Live numbers from the GoatCounter API. Downloads are counted as events named
+// "download-<file name>", and GoatCounter's total includes those events.
+async function apiStats() {
+  const get = async path => {
+    const response = await fetch(`${statsSite}/api/v0/${path}`, {headers: {Authorization: `Bearer ${GOATCOUNTER_API_KEY}`}});
+    if (!response.ok) throw new Error(`GoatCounter API: ${response.status}`);
+    return response.json();
+  };
+  const since = `start=${encodeURIComponent(STATS_SINCE)}`;
+  const [total, pages] = await Promise.all([get(`stats/total?${since}`), get(`stats/hits?${since}&limit=100`)]);
+  const downloads = {};
+  for (const hit of pages.hits) {
+    if (hit.event && hit.path.startsWith('download-')) downloads[hit.path.slice('download-'.length)] = hit.count;
+  }
+  return {visitors: total.total - total.total_events, downloads};
 }
 
-// Adds "N downloads" to every PDF link inside `root`: inside the small document
-// buttons, and on its own line under the links of the learning media cards.
-function showDownloadCounts(root) {
+// Numbers from GoatCounter's public counter (up to four hours behind). A path
+// that is not found has not been counted yet.
+async function counterStats() {
+  const count = async path => {
+    const response = await fetch(`${statsSite}/counter/${encodeURIComponent(path)}.json`);
+    if (response.status === 404) return 0;
+    if (!response.ok) throw new Error(`GoatCounter counter: ${response.status}`);
+    return Number(String((await response.json()).count).replace(/\D/g, '')) || 0;
+  };
+  const files = downloadableFiles().map(fileName);
+  const [visitors, ...counts] = await Promise.all([count('TOTAL'), ...files.map(file => count(`download-${file}`))]);
+  return {visitors, downloads: Object.fromEntries(files.map((file, i) => [file, counts[i]]))};
+}
+
+// Resolves to {visitors, downloads: {file name: count}}, or null when the
+// numbers cannot be read (offline, or the counter setting is off). If the API
+// fails (for example a revoked key), the public counter is used instead.
+let statsRequest = null;
+function loadStats(fresh = false) {
+  if (fresh || !statsRequest) {
+    statsRequest = (GOATCOUNTER_API_KEY ? apiStats().catch(counterStats) : counterStats()).catch(() => null);
+  }
+  return statsRequest;
+}
+
+// Fills in the footer totals and adds or updates "N downloads" at every PDF
+// link on the page: inside the small document buttons, and on its own line
+// under the links of the learning media cards.
+async function showStats(fresh = false) {
   if (!GOATCOUNTER_CODE) return;
-  root.querySelectorAll('a[href]').forEach(async link => {
+  const stats = await loadStats(fresh);
+  if (!stats) return;
+
+  const box = document.querySelector('.footer-stats');
+  const totalDownloads = downloadableFiles().reduce((sum, file) => sum + (stats.downloads[fileName(file)] || 0), 0);
+  box.querySelector('[data-stat=visitors]').textContent = formatCount(stats.visitors);
+  box.querySelector('[data-stat=downloads]').textContent = formatCount(totalDownloads);
+  box.hidden = false;
+
+  main.querySelectorAll('a[href]').forEach(link => {
+    if (!isPdfLink(link)) return;
+    const n = stats.downloads[fileName(link.getAttribute('href'))] || 0;
+    const text = translate(`${formatCount(n)} ${n === 1 ? 'download' : 'downloads'}`);
     const inside = link.classList.contains('doc-link');
-    const shown = () => inside ? link.querySelector('.download-count') : link.nextElementSibling?.matches('.download-count');
-    if (!isPdfLink(link) || shown()) return;
-    const [visitors, downloads] = await Promise.all([fetchCount('TOTAL'), fetchCount(downloadEvent(link.getAttribute('href')))]);
-    if (visitors === null || downloads === null || shown()) return;
-    const text = translate(`${formatCount(downloads)} ${downloads === 1 ? 'download' : 'downloads'}`);
-    link.insertAdjacentHTML(inside ? 'beforeend' : 'afterend', `<small class="download-count">${text}</small>`);
+    const shown = inside ? link.querySelector('.download-count') : link.nextElementSibling?.matches('.download-count') && link.nextElementSibling;
+    if (shown) shown.textContent = text;
+    else link.insertAdjacentHTML(inside ? 'beforeend' : 'afterend', `<small class="download-count">${text}</small>`);
   });
 }
 
@@ -935,6 +974,15 @@ if (GOATCOUNTER_CODE) {
   document.head.append(script);
   document.addEventListener('click', countDownload);
   document.addEventListener('auxclick', countDownload);
+
+  // Keep the live numbers current while the page is open: once shortly after
+  // this visit has been counted, then every minute while the page is visible.
+  if (GOATCOUNTER_API_KEY) {
+    setTimeout(() => showStats(true), 15000);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') showStats(true);
+    }, STATS_REFRESH_SECONDS * 1000);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1076,7 +1124,6 @@ window.addEventListener('hashchange', () => {
 });
 
 render();
-showSiteStats();
 
 /* ------------------------------------------------------------------ */
 /* Language switch                                                     */
