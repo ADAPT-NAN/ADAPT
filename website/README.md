@@ -92,4 +92,4 @@ This is a local draft; it has not been published and has no backend, CMS, or ema
 
 Bilingual validation: checked translation coverage across all pages and all nine research articles, Thai/English switching, reload persistence, bilingual research and institution searches, and preservation of search/filter state. Thai browser title, document language, placeholders, accessible labels, and image descriptions are localized.
 
-Serious games links to https://gamerepocu.github.io/gamerepocu/ in a new tab, with Thai and English link labels.
+Serious games links to https://tenrm-lab.github.io/games/ in a new tab, with Thai and English link labels.
