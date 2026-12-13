@@ -2,6 +2,10 @@
 
 A responsive, local website based on the two documents supplied in the parent ADAPT folder. The original Word files are unchanged.
 
+## Address
+
+The public site is https://adapt-nan.github.io/ (repository ADAPT-NAN/adapt-nan.github.io). It used to be https://adapt-nan.github.io/ADAPT/; `404.html` sends old links, including links to PDF files, to the same page at the new address.
+
 ## Preview
 
 Open `index.html` directly in a browser, or run `npm start` from this folder and visit http://localhost:4173. Node.js is needed only for the preview server; there are no package dependencies to install. The server listens only on this computer. To change the port, use `PORT=4174 npm start`.
