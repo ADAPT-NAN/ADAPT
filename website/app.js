@@ -424,7 +424,7 @@ const resourceCards = [
   {
     title: 'Serious games',
     text: 'Participatory games and facilitation tools for exploring agroecological challenges.',
-    link: 'https://gamerepocu.github.io/gamerepocu/',
+    link: 'https://tenrm-lab.github.io/games/',
     linkLabel: 'Explore the game repository',
     photo: ['resources/serious-games.jpg', 'Villagers playing a board game under a “Gaming” banner of colourful icons'],
   },
